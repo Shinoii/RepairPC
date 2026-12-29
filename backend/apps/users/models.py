@@ -1,3 +1,3 @@
-from apps.users.infrastructure.models import User
+from apps.users.infrastructure.models import TelegramInvite, User
 
-__all__ = ["User"]
+__all__ = ["TelegramInvite", "User"]

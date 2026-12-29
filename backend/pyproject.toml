@@ -52,5 +52,5 @@ django_settings_module = "config.settings.local"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 pythonpath = ["."]
-testpaths = ["tests"]
+testpaths = ["tests", "apps"]
 addopts = "-q --strict-markers --cov=apps --cov=common --cov=config --cov-report=term-missing"

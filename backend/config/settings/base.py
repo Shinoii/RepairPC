@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from config.env import (
+    ConfigurationError,
     get_bool_env,
     get_env,
     get_int_env,
@@ -97,6 +98,10 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 COMPANY_TIMEZONE = get_env("COMPANY_TIMEZONE", "Europe/Moscow")
+TELEGRAM_BOT_USERNAME = get_env("TELEGRAM_BOT_USERNAME", "").strip().lstrip("@")
+TELEGRAM_INVITE_TTL_HOURS = get_int_env("TELEGRAM_INVITE_TTL_HOURS", 24)
+if TELEGRAM_INVITE_TTL_HOURS <= 0:
+    raise ConfigurationError("TELEGRAM_INVITE_TTL_HOURS must be a positive integer.")
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

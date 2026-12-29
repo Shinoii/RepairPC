@@ -1,7 +1,8 @@
 from typing import ClassVar, TypedDict, Unpack
 
-__all__ = ["User", "UserManager"]
+__all__ = ["TelegramInvite", "User", "UserManager"]
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
@@ -11,6 +12,7 @@ from apps.users.domain.roles import ROLE_CHOICES, UserRole
 class UserExtraFields(TypedDict, total=False):
     full_name: str
     role: str
+    is_active: bool
     is_staff: bool
     is_superuser: bool
 
@@ -58,6 +60,7 @@ class User(AbstractUser):
         choices=ROLE_CHOICES,
         default=UserRole.EXECUTOR.value,
     )
+    telegram_id = models.BigIntegerField("Telegram ID", unique=True, null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: ClassVar[list[str]] = []
@@ -71,3 +74,25 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.email
+
+
+class TelegramInvite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="telegram_invites",
+        verbose_name="Пользователь",
+    )
+    token_hash = models.CharField("Хеш токена", max_length=64, unique=True)
+    expires_at = models.DateTimeField("Действует до")
+    used_at = models.DateTimeField("Использован", null=True, blank=True)
+    revoked_at = models.DateTimeField("Отозван", null=True, blank=True)
+    created_at = models.DateTimeField("Создан", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Приглашение Telegram"
+        verbose_name_plural = "Приглашения Telegram"
+        ordering: ClassVar[list[str]] = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.user.email} — {self.created_at:%d.%m.%Y %H:%M}"
